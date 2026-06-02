@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Spec Kit: 規格驅動開發解析與評估指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        stone: {
+                            50: '#faf9f8',
+                            100: '#f5f4f1',
+                            200: '#e8e5df',
+                            300: '#d5d0c7',
+                            800: '#44403c',
+                            900: '#292524',
+                        },
+                        accent: {
+                            light: '#729b8c',
+                            DEFAULT: '#4a7c59',
+                            dark: '#386044',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 450px;
+            min-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 50vh;
+            }
+        }
+        .nav-active {
+            background-color: #e8e5df;
+            border-left: 4px solid #4a7c59;
+            font-weight: 600;
+        }
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            background-color: #faf9f8;
+            color: #44403c;
+        }
+        input[type="checkbox"] {
+            accent-color: #4a7c59;
+        }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen">
+
+<!-- Chosen Palette: Warm Neutrals with Muted Forest Green Accents (Stone 50/100/800, Accent #4A7C59) -->
+<!-- Application Structure Plan: The SPA uses a side-navigation layout to guide the user through a logical narrative: 1. Concept Definition -> 2. Pain Points Solved (Interactive comparison) -> 3. Quantifiable Benefits (Chart.js) -> 4. Self-Assessment Tool. This linear but interactive flow is best for evaluating a new methodology, allowing the user to understand the 'what', 'why', and 'how' before determining their own readiness. -->
+<!-- Visualization & Content Choices: 1. Workflow Comparison: Interactive HTML/CSS blocks to contrast traditional vs. spec-driven flows (Goal: Compare/Educate). 2. Impact Chart: Chart.js Bar Chart showing time/error reductions (Goal: Inform/Persuade using simulated industry data). 3. Readiness Quiz: HTML form with JS logic to provide an immediate evaluation score (Goal: Actionable Insight). Library: Chart.js for data, Vanilla JS for interactivity. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<nav class="w-full md:w-64 bg-stone-100 shadow-md md:h-screen sticky top-0 flex-shrink-0 z-50 overflow-y-auto">
+    <div class="p-6">
+        <h1 class="text-2xl font-bold text-stone-900 leading-tight">Spec Kit<br><span class="text-accent text-lg">規格驅動開發</span></h1>
+        <p class="text-sm text-stone-500 mt-2">大型系統維運與開發指南</p>
+    </div>
+    <ul class="flex md:flex-col overflow-x-auto md:overflow-x-visible hide-scrollbar" id="nav-menu">
+        <li><a href="#intro" class="block px-6 py-4 text-stone-800 hover:bg-stone-200 border-l-4 border-transparent nav-item nav-active">🌟 什麼是規格驅動？</a></li>
+        <li><a href="#workflow" class="block px-6 py-4 text-stone-800 hover:bg-stone-200 border-l-4 border-transparent nav-item">🔄 開發流程大躍進</a></li>
+        <li><a href="#benefits" class="block px-6 py-4 text-stone-800 hover:bg-stone-200 border-l-4 border-transparent nav-item">📊 效益與數據分析</a></li>
+        <li><a href="#evaluation" class="block px-6 py-4 text-stone-800 hover:bg-stone-200 border-l-4 border-transparent nav-item">📋 導入評估指南</a></li>
+    </ul>
+</nav>
+
+<main class="flex-1 p-6 md:p-12 overflow-y-auto">
+    
+    <section id="intro" class="mb-24 pt-8">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl font-bold text-stone-900 mb-6">什麼是 GitHub Spec Kit 與規格驅動開發？</h2>
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-stone-200">
+                <p class="text-lg leading-relaxed mb-4">
+                    對於維運大型系統的團隊而言，前端與後端的溝通往往是一場惡夢：API 文件常常過期、串接時才發現欄位不符、測試耗時費力。
+                </p>
+                <p class="text-lg leading-relaxed mb-6">
+                    <strong>規格驅動開發 (Specification-Driven Development, SDD)</strong> 是一種將「API 規格（如 OpenAPI/Swagger）」視為<strong>單一真實來源 (Single Source of Truth)</strong> 的開發模式。而 <strong>GitHub Spec Kit</strong> 則是指利用 GitHub 生態系（Actions, Codespaces 等）來自動化驗證、發布與管理這些規格的工具集與實踐方法。
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                    <div class="bg-stone-50 p-6 rounded-lg text-center border border-stone-100">
+                        <div class="text-4xl mb-3">📝</div>
+                        <h3 class="font-bold text-lg mb-2">規格即代碼</h3>
+                        <p class="text-sm text-stone-600">規格文件不再只是參考，而是可以被程式機器讀取、驗證的基礎代碼。</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg text-center border border-stone-100">
+                        <div class="text-4xl mb-3">🤖</div>
+                        <h3 class="font-bold text-lg mb-2">自動化生成</h3>
+                        <p class="text-sm text-stone-600">透過規格自動生成前端 SDK、後端介面與 Mock Server，減少人工手寫錯誤。</p>
+                    </div>
+                    <div class="bg-stone-50 p-6 rounded-lg text-center border border-stone-100">
+                        <div class="text-4xl mb-3">🛡️</div>
+                        <h3 class="font-bold text-lg mb-2">契約測試</h3>
+                        <p class="text-sm text-stone-600">每次提交代碼都會自動比對規格契約，確保 API 變更不會破壞現有系統。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="workflow" class="mb-24 pt-8">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-stone-900 mb-4">打破傳統：開發流程的典範轉移</h2>
+            <p class="text-stone-600 mb-8 text-lg">傳統開發中，規格往往落後於程式碼。在規格驅動開發中，規格是推動一切的引擎。點擊下方按鈕切換流程圖，觀察差異。</p>
+            
+            <div class="flex justify-center mb-8 gap-4">
+                <button id="btn-traditional" class="px-6 py-2 bg-stone-800 text-white font-medium rounded-full transition-colors focus:outline-none">傳統開發流程</button>
+                <button id="btn-spec" class="px-6 py-2 bg-stone-200 text-stone-800 hover:bg-stone-300 font-medium rounded-full transition-colors focus:outline-none">規格驅動流程</button>
+            </div>
+
+            <div id="flow-traditional" class="bg-white p-8 rounded-xl shadow-sm border border-red-100 transition-opacity duration-500">
+                <h3 class="text-xl font-bold text-red-800 mb-6 text-center border-b pb-2">傳統：瀑布式與依賴阻礙</h3>
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="w-full md:w-1/4 bg-red-50 p-4 rounded text-center border border-red-200">
+                        <div class="font-bold mb-1">1. 討論需求</div>
+                        <div class="text-xs text-stone-500">口頭或簡單文件</div>
+                    </div>
+                    <div class="text-red-300 text-2xl hidden md:block">➔</div>
+                    <div class="w-full md:w-1/4 bg-red-50 p-4 rounded text-center border border-red-200">
+                        <div class="font-bold mb-1">2. 後端開發 API</div>
+                        <div class="text-xs text-stone-500">前端處於等待狀態</div>
+                    </div>
+                    <div class="text-red-300 text-2xl hidden md:block">➔</div>
+                    <div class="w-full md:w-1/4 bg-red-50 p-4 rounded text-center border border-red-200">
+                        <div class="font-bold mb-1">3. 前端串接</div>
+                        <div class="text-xs text-stone-500">發現規格不符，退回重改</div>
+                    </div>
+                    <div class="text-red-300 text-2xl hidden md:block">➔</div>
+                    <div class="w-full md:w-1/4 bg-red-50 p-4 rounded text-center border border-red-200">
+                        <div class="font-bold mb-1">4. 補寫文件</div>
+                        <div class="text-xs text-stone-500">常常忘記或過期</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="flow-spec" class="bg-white p-8 rounded-xl shadow-sm border border-accent hidden transition-opacity duration-500">
+                <h3 class="text-xl font-bold text-accent-dark mb-6 text-center border-b pb-2">規格驅動：單一來源與平行開發</h3>
+                <div class="flex flex-col items-center gap-6">
+                    <div class="w-full md:w-1/2 bg-green-50 p-4 rounded text-center border border-green-200 shadow-sm relative">
+                        <div class="absolute -top-3 -right-3 bg-accent text-white text-xs px-2 py-1 rounded-full">Source of Truth</div>
+                        <div class="font-bold text-lg mb-1">1. 定義 OpenAPI 規格</div>
+                        <div class="text-sm text-stone-600">透過 GitHub PR 審查規格，達成共識</div>
+                    </div>
+                    
+                    <div class="flex w-full justify-center text-accent text-2xl">⬇</div>
+                    
+                    <div class="w-full bg-stone-50 p-4 rounded border border-stone-200 text-center">
+                        <div class="font-bold mb-2">2. GitHub Actions 自動化管線</div>
+                        <div class="text-sm text-stone-500">自動部署 Mock Server, 生成 SDK, 更新文件庫</div>
+                    </div>
+
+                    <div class="flex w-full justify-center gap-12 text-accent text-2xl">
+                        <div class="transform rotate-45 -translate-x-4">⬇</div>
+                        <div class="transform -rotate-45 translate-x-4">⬇</div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row w-full gap-8">
+                        <div class="w-full md:w-1/2 bg-blue-50 p-4 rounded text-center border border-blue-200">
+                            <div class="font-bold mb-1">3a. 前端開發</div>
+                            <div class="text-sm text-stone-600">使用自動生成的 SDK 與 Mock Server 立即開工</div>
+                        </div>
+                        <div class="w-full md:w-1/2 bg-purple-50 p-4 rounded text-center border border-purple-200">
+                            <div class="font-bold mb-1">3b. 後端開發</div>
+                            <div class="text-sm text-stone-600">實作邏輯並透過契約測試確保符合規格</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="benefits" class="mb-24 pt-8">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-3xl font-bold text-stone-900 mb-4">大型系統導入的效益分析</h2>
+            <p class="text-stone-600 mb-8 text-lg">透過規格驅動，團隊能顯著降低溝通成本與錯誤率。以下圖表展示了導入前後在各項指標上的模擬對比數據。</p>
+            
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-stone-200">
+                <div class="flex flex-wrap gap-2 mb-6 justify-center">
+                    <button id="btn-chart-time" class="px-4 py-1 text-sm bg-accent text-white rounded focus:outline-none">開發工時對比</button>
+                    <button id="btn-chart-error" class="px-4 py-1 text-sm bg-stone-200 text-stone-700 hover:bg-stone-300 rounded focus:outline-none">整合錯誤率</button>
+                    <button id="btn-chart-maintenance" class="px-4 py-1 text-sm bg-stone-200 text-stone-700 hover:bg-stone-300 rounded focus:outline-none">文件維護成本</button>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="impactChart"></canvas>
+                </div>
+                
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 bg-stone-50 rounded-lg">
+                        <h4 class="font-bold text-lg mb-2">減少溝通摩擦 🗣️</h4>
+                        <p class="text-sm text-stone-600">API 規格成為唯一真理，前端與後端不再各說各話。GitHub 的 PR 機制讓規格變更公開透明。</p>
+                    </div>
+                    <div class="p-4 bg-stone-50 rounded-lg">
+                        <h4 class="font-bold text-lg mb-2">防禦性架構 🏰</h4>
+                        <p class="text-sm text-stone-600">在大型系統中，一個小 API 變動可能牽一髮動全身。自動化的契約測試能在 CI/CD 階段攔截破壞性變更。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="evaluation" class="mb-24 pt-8">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-stone-900 mb-4">我的團隊需要導入嗎？自我評估指南</h2>
+            <p class="text-stone-600 mb-8 text-lg">在大型系統維運中導入新流程需要成本。請勾選符合您團隊目前狀況的描述，系統將即時給出評估建議。</p>
+
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-stone-200 flex flex-col md:flex-row gap-8">
+                <div class="w-full md:w-3/5">
+                    <h3 class="font-bold text-xl mb-4">現況盤點清單</h3>
+                    <form id="evaluation-form" class="space-y-4">
+                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
+                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
+                            <span class="text-stone-800">我們負責維護的系統超過 50 支以上的 API，且由不同團隊開發。</span>
+                        </label>
+                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
+                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
+                            <span class="text-stone-800">前端工程師經常需要等待後端 API 開發完成，才能進行畫面串接。</span>
+                        </label>
+                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
+                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
+                            <span class="text-stone-800">線上系統曾發生過因為前後端對 API 欄位認知不一致而導致的 Bug。</span>
+                        </label>
+                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
+                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
+                            <span class="text-stone-800">系統的 API 文件（如 Wiki, Word）經常與實際程式碼脫節，難以信任。</span>
+                        </label>
+                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
+                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
+                            <span class="text-stone-800">團隊正在規劃微服務架構，或需要提供 Open API 給第三方客戶使用。</span>
+                        </label>
+                    </form>
+                </div>
+                
+                <div class="w-full md:w-2/5 bg-stone-100 p-6 rounded-lg flex flex-col justify-center items-center text-center">
+                    <div class="mb-4 w-full bg-stone-300 rounded-full h-4">
+                        <div id="score-bar" class="bg-accent h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="text-4xl font-bold text-stone-900 mb-2"><span id="score-display">0</span>%</div>
+                    <div class="text-sm text-stone-500 mb-4">導入迫切度</div>
+                    
+                    <div id="result-container" class="mt-4 p-4 bg-white rounded shadow-sm w-full min-h-[120px] flex items-center justify-center border border-stone-200">
+                        <p id="result-text" class="text-stone-700 font-medium">請勾選左側選項進行評估</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-accent-light bg-opacity-20 p-6 rounded-lg border border-accent-light">
+                <h4 class="font-bold text-lg mb-2">💡 實戰第一步建議</h4>
+                <p class="text-stone-700">若決定嘗試，<strong>不需要一次性翻新整個巨型系統</strong>。建議挑選一個即將開發的「新功能模組」，由該模組的開發小組試行撰寫 OpenAPI 規格，並設定 GitHub Actions 產生 Mock Server 供前端使用。確認效益後，再逐步推廣至全團隊。</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const sections = document.querySelectorAll('section');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '-20% 0px -60% 0px',
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navItems.forEach(item => {
+                        item.classList.remove('nav-active', 'border-accent');
+                        item.classList.add('border-transparent');
+                        if (item.getAttribute('href') === `#${id}`) {
+                            item.classList.add('nav-active', 'border-accent');
+                            item.classList.remove('border-transparent');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(sec => observer.observe(sec));
+
+        const btnTraditional = document.getElementById('btn-traditional');
+        const btnSpec = document.getElementById('btn-spec');
+        const flowTraditional = document.getElementById('flow-traditional');
+        const flowSpec = document.getElementById('flow-spec');
+
+        btnTraditional.addEventListener('click', () => {
+            btnTraditional.classList.replace('bg-stone-200', 'bg-stone-800');
+            btnTraditional.classList.replace('text-stone-800', 'text-white');
+            btnTraditional.classList.remove('hover:bg-stone-300');
+            
+            btnSpec.classList.replace('bg-stone-800', 'bg-stone-200');
+            btnSpec.classList.replace('text-white', 'text-stone-800');
+            btnSpec.classList.add('hover:bg-stone-300');
+
+            flowSpec.classList.add('hidden');
+            flowTraditional.classList.remove('hidden');
+        });
+
+        btnSpec.addEventListener('click', () => {
+            btnSpec.classList.replace('bg-stone-200', 'bg-stone-800');
+            btnSpec.classList.replace('text-stone-800', 'text-white');
+            btnSpec.classList.remove('hover:bg-stone-300');
+            
+            btnTraditional.classList.replace('bg-stone-800', 'bg-stone-200');
+            btnTraditional.classList.replace('text-white', 'text-stone-800');
+            btnTraditional.classList.add('hover:bg-stone-300');
+
+            flowTraditional.classList.add('hidden');
+            flowSpec.classList.remove('hidden');
+        });
+
+        const chartData = {
+            time: {
+                labels: ['溝通討論', '後端實作', '前端串接', '整合除錯'],
+                datasets: [
+                    { label: '傳統開發 (時)', data: [15, 40, 35, 30], backgroundColor: '#d5d0c7' },
+                    { label: '規格驅動 (時)', data: [25, 40, 20, 5], backgroundColor: '#4a7c59' }
+                ],
+                title: '模組開發工時對比 (規格先行降低了後期的整合地獄)'
+            },
+            error: {
+                labels: ['欄位型別錯誤', '必填漏失', 'API 路由錯誤', '文件規格不符'],
+                datasets: [
+                    { label: '傳統開發 (件數/月)', data: [45, 30, 15, 60], backgroundColor: '#d5d0c7' },
+                    { label: '規格驅動 (件數/月)', data: [2, 1, 0, 0], backgroundColor: '#729b8c' }
+                ],
+                title: '整合測試階段錯誤率對比 (自動化測試與生成阻絕了人為錯誤)'
+            },
+            maintenance: {
+                labels: ['文件撰寫', '文件更新', '同步通知團隊'],
+                datasets: [
+                    { label: '傳統開發 (時/週)', data: [10, 8, 5], backgroundColor: '#d5d0c7' },
+                    { label: '規格驅動 (時/週)', data: [12, 2, 0], backgroundColor: '#386044' }
+                ],
+                title: '文件維護成本對比 (前期投資規格撰寫，後期自動更新零維護)'
+            }
+        };
+
+        const ctx = document.getElementById('impactChart').getContext('2d');
+        let currentChart = new Chart(ctx, {
+            type: 'bar',
+            data: chartData.time,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: { display: true, text: chartData.time.title, font: { size: 14 } },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#e8e5df' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        const updateChart = (dataType, btnId) => {
+            currentChart.data = chartData[dataType];
+            currentChart.options.plugins.title.text = chartData[dataType].title;
+            currentChart.update();
+
+            ['btn-chart-time', 'btn-chart-error', 'btn-chart-maintenance'].forEach(id => {
+                const btn = document.getElementById(id);
+                btn.classList.replace('bg-accent', 'bg-stone-200');
+                btn.classList.replace('text-white', 'text-stone-700');
+                btn.classList.add('hover:bg-stone-300');
+            });
+            
+            const activeBtn = document.getElementById(btnId);
+            activeBtn.classList.replace('bg-stone-200', 'bg-accent');
+            activeBtn.classList.replace('text-stone-700', 'text-white');
+            activeBtn.classList.remove('hover:bg-stone-300');
+        };
+
+        document.getElementById('btn-chart-time').addEventListener('click', () => updateChart('time', 'btn-chart-time'));
+        document.getElementById('btn-chart-error').addEventListener('click', () => updateChart('error', 'btn-chart-error'));
+        document.getElementById('btn-chart-maintenance').addEventListener('click', () => updateChart('maintenance', 'btn-chart-maintenance'));
+
+        const checkboxes = document.querySelectorAll('.eval-check');
+        const scoreBar = document.getElementById('score-bar');
+        const scoreDisplay = document.getElementById('score-display');
+        const resultText = document.getElementById('result-text');
+
+        const calculateScore = () => {
+            let score = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) score += parseInt(cb.value);
+            });
+
+            scoreBar.style.width = `${score}%`;
+            scoreDisplay.textContent = score;
+
+            if (score === 0) {
+                resultText.innerHTML = "請勾選左側選項進行評估";
+                resultText.className = "text-stone-700 font-medium";
+            } else if (score <= 40) {
+                resultText.innerHTML = "👀 <strong>持續關注即可</strong><br>您的系統規模或團隊合作目前還算順暢，導入 Spec Kit 的短期效益可能不明顯，但可作為未來架構演進的知識儲備。";
+                resultText.className = "text-stone-700 text-sm";
+            } else if (score <= 60) {
+                resultText.innerHTML = "⚙️ <strong>建議局部試行</strong><br>您已開始面臨溝通成本與維護痛點。建議在下一次的新模組開發中，小規模導入 OpenAPI 規格與自動生成工具，評估實際效益。";
+                resultText.className = "text-accent-dark text-sm";
+            } else {
+                resultText.innerHTML = "🚀 <strong>強烈建議導入</strong><br>大型系統的整合痛點已對您的團隊造成嚴重影響。導入規格驅動開發能大幅降低前後端摩擦，建立可靠的 API 契約，是解決當前技術債的關鍵投資。";
+                resultText.className = "text-red-700 font-medium text-sm";
+            }
+        };
+
+        checkboxes.forEach(cb => cb.addEventListener('change', calculateScore));
+    });
+</script>
+
+</body>
+</html>
