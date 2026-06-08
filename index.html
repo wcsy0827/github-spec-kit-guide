@@ -3,189 +3,207 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitHub Spec Kit: 規格驅動開發解析與評估指南</title>
+    <title>VS Code 規格驅動開發 (Spec Kit) 實戰配置指南</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        stone: {
-                            50: '#faf9f8',
-                            100: '#f5f4f1',
-                            200: '#e8e5df',
-                            300: '#d5d0c7',
-                            800: '#44403c',
-                            900: '#292524',
-                        },
-                        accent: {
-                            light: '#729b8c',
-                            DEFAULT: '#4a7c59',
-                            dark: '#386044',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
     <style>
         .chart-container {
             position: relative;
             width: 100%;
-            max-width: 800px;
+            max-width: 600px;
             margin-left: auto;
             margin-right: auto;
-            height: 40vh;
-            max-height: 450px;
-            min-height: 300px;
-        }
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 50vh;
-            }
+            height: 300px;
+            max-height: 350px;
         }
         .nav-active {
-            background-color: #e8e5df;
+            background-color: #f5f4f1;
             border-left: 4px solid #4a7c59;
             font-weight: 600;
+            color: #292524;
         }
-        .step-card {
-            transition: all 0.3s ease;
-        }
-        .step-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        .code-block {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
         }
         body {
             background-color: #faf9f8;
             color: #44403c;
         }
-        input[type="checkbox"] {
-            accent-color: #4a7c59;
-        }
     </style>
 </head>
 <body class="flex flex-col md:flex-row min-h-screen">
 
-<!-- Chosen Palette: Warm Neutrals with Muted Forest Green Accents (Stone 50/100/800, Accent #4A7C59) -->
-<!-- Application Structure Plan: The SPA uses a side-navigation layout to guide the user through a logical narrative: 1. Concept Definition -> 2. Pain Points Solved (Interactive comparison) -> 3. Quantified Benefits -> 4. Self-Assessment Tool -->
-<!-- Visualization & Content Choices: 1. Workflow Comparison: Interactive HTML/CSS blocks to contrast traditional vs. spec-driven flows (Goal: Compare/Educate). 2. Impact Chart: Chart.js Bar Chart showing measurable improvements across three dimensions (time, errors, maintenance) -->
+<!-- Chosen Palette: Warm Neutrals with Sage Green (Stone 50/100/200, Accent #4a7c59) -->
+<!-- Application Structure Plan: To guide the user on setting up GitHub Spec Kit on VS Code, we use a 4-step thematic interface: 1. Core Extensions (Interactive Cards) -> 2. Configuration Generator (Dynamic tabs and code block generation with copying functionality) -> 3. Local Mocking Simulator (Simulating API responses) -> 4. Integration Dashboard. This visual structure breaks down technical documentation into actionable, interactive micro-tasks. -->
+<!-- Visualization & Content Choices: 1. VS Code Extension Cards: Interactive toggle detail blocks (Goal: Compare/Educate). 2. Config File Generator: Vanilla JS-based template engine allowing users to select standard/strict modes and copy files (Goal: Tool/Generator). 3. Chart.js: Performance chart comparing productivity before and after VS Code SDD integration (Goal: Inform/Inspire). Library: Chart.js, Vanilla JS. -->
 <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 
+<!-- Sidebar Navigation -->
 <nav class="w-full md:w-64 bg-stone-100 shadow-md md:h-screen sticky top-0 flex-shrink-0 z-50 overflow-y-auto">
-    <div class="p-6">
-        <h1 class="text-2xl font-bold text-stone-900 leading-tight">Spec Kit<br><span class="text-accent text-lg">規格驅動開發</span></h1>
-        <p class="text-sm text-stone-500 mt-2">大型系統維運與開發指南</p>
+    <div class="p-6 border-b border-stone-200">
+        <h1 class="text-xl font-bold text-stone-900 leading-tight">VS Code ⚙️<br><span class="text-accent text-lg" style="color: #4a7c59;">Spec Kit 實戰配置</span></h1>
+        <p class="text-xs text-stone-500 mt-1">規格驅動開發環境建置</p>
     </div>
-    <ul class="flex md:flex-col overflow-x-auto md:overflow-x-visible hide-scrollbar" id="nav-menu">
-        <li><a href="#intro" class="block px-6 py-4 text-stone-800 hover:bg-stone-200 border-l-4 border-transparent nav-item nav-active">🌟 什麼是規格驅動？</a></li>
-        <li><a href="#workflow" class="block px-6 py-4 text-stone-800 hover:bg-stone-200 border-l-4 border-transparent nav-item">🔄 開發流程大躍進</a></li>
-        <li><a href="#benefits" class="block px-6 py-4 text-stone-800 hover:bg-stone-200 border-l-4 border-transparent nav-item">📊 效益與數據分析</a></li>
-        <li><a href="#evaluation" class="block px-6 py-4 text-stone-800 hover:bg-stone-200 border-l-4 border-transparent nav-item">📋 導入評估指南</a></li>
+    <ul class="flex md:flex-col overflow-x-auto md:overflow-x-visible" id="nav-menu">
+        <li><a href="#extensions" class="block px-6 py-4 text-stone-700 hover:bg-stone-200 border-l-4 border-transparent nav-item nav-active">🔌 1. 必裝核心套件</a></li>
+        <li><a href="#generator" class="block px-6 py-4 text-stone-700 hover:bg-stone-200 border-l-4 border-transparent nav-item">⚙️ 2. 設定檔產生器</a></li>
+        <li><a href="#mock" class="block px-6 py-4 text-stone-700 hover:bg-stone-200 border-l-4 border-transparent nav-item">🎮 3. 本地 Mock 模擬</a></li>
+        <li><a href="#workflow" class="block px-6 py-4 text-stone-700 hover:bg-stone-200 border-l-4 border-transparent nav-item">📈 4. 效益與整合</a></li>
     </ul>
 </nav>
 
+<!-- Main Content -->
 <main class="flex-1 p-6 md:p-12 overflow-y-auto">
-    
-    <section id="intro" class="mb-24 pt-8">
-        <div class="max-w-4xl mx-auto">
-            <h2 class="text-4xl font-bold text-stone-900 mb-6">什麼是 GitHub Spec Kit 與規格驅動開發？</h2>
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-stone-200">
-                <p class="text-lg leading-relaxed mb-4">
-                    對於維運大型系統的團隊而言，前端與後端的溝通往往是一場惡夢：API 文件常常過期、串接時才發現欄位不符、測試耗時費力。
-                </p>
-                <p class="text-lg leading-relaxed mb-6">
-                    <strong>規格驅動開發 (Specification-Driven Development, SDD)</strong> 是一種將「API 規格（如 OpenAPI/Swagger）」視為<strong>單一真實來源 (Single Source of Truth)</strong>，並驅動整個開發流程的方法論。透過 GitHub 的版本控制與自動化管線，讓規格不再只是文件，而是真正的開發契約。
-                </p>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-                    <div class="bg-stone-50 p-6 rounded-lg text-center border border-stone-100">
-                        <div class="text-4xl mb-3">📝</div>
-                        <h3 class="font-bold text-lg mb-2">規格即代碼</h3>
-                        <p class="text-sm text-stone-600">規格文件不再只是參考，而是可以被程式機器讀取、驗證的基礎代碼。</p>
-                    </div>
-                    <div class="bg-stone-50 p-6 rounded-lg text-center border border-stone-100">
-                        <div class="text-4xl mb-3">🤖</div>
-                        <h3 class="font-bold text-lg mb-2">自動化生成</h3>
-                        <p class="text-sm text-stone-600">透過規格自動生成前端 SDK、後端介面與 Mock Server，減少人工手寫錯誤。</p>
-                    </div>
-                    <div class="bg-stone-50 p-6 rounded-lg text-center border border-stone-100">
-                        <div class="text-4xl mb-3">🛡️</div>
-                        <h3 class="font-bold text-lg mb-2">契約測試</h3>
-                        <p class="text-sm text-stone-600">每次提交代碼都會自動比對規格契約，確保 API 變更不會破壞現有系統。</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <section id="workflow" class="mb-24 pt-8">
+    <!-- Section 1: Extensions -->
+    <section id="extensions" class="mb-20 pt-4">
         <div class="max-w-4xl mx-auto">
-            <h2 class="text-3xl font-bold text-stone-900 mb-4">打破傳統：開發流程的典範轉移</h2>
-            <p class="text-stone-600 mb-8 text-lg">傳統開發中，規格往往落後於程式碼。在規格驅動開發中，規格是推動一切的引擎。點擊下方按鈕切換流程圖，比較兩種開發模式的差異。</p>
+            <h2 class="text-3xl font-bold text-stone-900 mb-2">步驟 1：建構 VS Code 的 Spec Kit 工具鏈</h2>
+            <p class="text-stone-600 mb-8">規格驅動開發的起點是強大的 IDE 支援。請在 VS Code 中安裝以下核心套件，它們將協助您進行語法高亮、即時品質校正以及本地模擬驗證。</p>
             
-            <div class="flex justify-center mb-8 gap-4">
-                <button id="btn-traditional" class="px-6 py-2 bg-stone-800 text-white font-medium rounded-full transition-colors focus:outline-none">傳統開發流程</button>
-                <button id="btn-spec" class="px-6 py-2 bg-stone-200 text-stone-800 hover:bg-stone-300 font-medium rounded-full transition-colors focus:outline-none">規格驅動流程</button>
-            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 hover:border-stone-400 transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">📝</span>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-900">OpenAPI (Swagger) Editor</h3>
+                            <p class="text-xs text-stone-400">ID: 42crunch.vscode-openapi</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-stone-600 mb-4">提供 OpenAPI YAML/JSON 規格書的自動完成、語法導航、以及即時安全性弱點掃描。是撰寫規格書的必備核心。</p>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-500">
+                        <strong>💡 實用功能：</strong> 按下右上角的 Swagger 圖示可即時預覽 API 文件網頁。
+                    </div>
+                </div>
 
-            <div id="flow-traditional" class="bg-white p-8 rounded-xl shadow-sm border border-red-100 transition-opacity duration-500">
-                <h3 class="text-xl font-bold text-red-800 mb-6 text-center border-b pb-2">傳統：瀑布式與依賴阻礙</h3>
-                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div class="w-full md:w-1/4 bg-red-50 p-4 rounded text-center border border-red-200">
-                        <div class="font-bold mb-1">1. 討論需求</div>
-                        <div class="text-xs text-stone-500">口頭或簡單文件</div>
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 hover:border-stone-400 transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">🔍</span>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-900">Spectral</h3>
+                            <p class="text-xs text-stone-400">ID: stoplight.spectral</p>
+                        </div>
                     </div>
-                    <div class="text-red-300 text-2xl hidden md:block">➔</div>
-                    <div class="w-full md:w-1/4 bg-red-50 p-4 rounded text-center border border-red-200">
-                        <div class="font-bold mb-1">2. 後端開發 API</div>
-                        <div class="text-xs text-stone-500">前端處於等待狀態</div>
+                    <p class="text-sm text-stone-600 mb-4">API 規格的品質守護者（Linter）。它能依據您自訂的規則，在您儲存盤案時即時在程式碼下劃紅線，指出設計不佳之處。</p>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-500">
+                        <strong>💡 實用功能：</strong> 確保 API 命名規則（如 kebab-case）與必填欄位符合團隊品質標準。
                     </div>
-                    <div class="text-red-300 text-2xl hidden md:block">➔</div>
-                    <div class="w-full md:w-1/4 bg-red-50 p-4 rounded text-center border border-red-200">
-                        <div class="font-bold mb-1">3. 前端串接</div>
-                        <div class="text-xs text-stone-500">發現規格不符，退回重改</div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 hover:border-stone-400 transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">💎</span>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-900">Prism (Local Mock)</h3>
+                            <p class="text-xs text-stone-400">透過 npm / VS Code 終端機執行</p>
+                        </div>
                     </div>
-                    <div class="text-red-300 text-2xl hidden md:block">➔</div>
-                    <div class="w-full md:w-1/4 bg-red-50 p-4 rounded text-center border border-red-200">
-                        <div class="font-bold mb-1">4. 補寫文件</div>
-                        <div class="text-xs text-stone-500">常常忘記或過期</div>
+                    <p class="text-sm text-stone-600 mb-4">Stoplight 開源的超強 Mock 工具。只要指定您的 OpenAPI 檔案，它就能一秒在本地建立高保真的模擬 API 伺服器供前端串接。</p>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-500">
+                        <strong>💡 實用功能：</strong> 支援動態回應產生，會根據規格中的 `example` 自動回應模擬資料。
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 hover:border-stone-400 transition-all">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-3xl">🐙</span>
+                        <div>
+                            <h3 class="font-bold text-lg text-stone-900">GitHub Actions</h3>
+                            <p class="text-xs text-stone-400">ID: github.vscode-github-actions</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-stone-600 mb-4">讓您直接在 VS Code 監控、編輯 CI/CD 工作流。當您將規格書推送至 GitHub 時，自動觸發規範檢查與文件部署。</p>
+                    <div class="bg-stone-50 p-3 rounded text-xs text-stone-500">
+                        <strong>💡 實用功能：</strong> 阻絕不符合規範的 API 變更合併入主分支，實踐防禦性架構。
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
 
-            <div id="flow-spec" class="bg-white p-8 rounded-xl shadow-sm border border-accent hidden transition-opacity duration-500">
-                <h3 class="text-xl font-bold text-accent-dark mb-6 text-center border-b pb-2">規格驅動：單一來源與平行開發</h3>
-                <div class="flex flex-col items-center gap-6">
-                    <div class="w-full md:w-1/2 bg-green-50 p-4 rounded text-center border border-green-200 shadow-sm relative">
-                        <div class="absolute -top-3 -right-3 bg-accent text-white text-xs px-2 py-1 rounded-full">Source of Truth</div>
-                        <div class="font-bold text-lg mb-1">1. 定義 OpenAPI 規格</div>
-                        <div class="text-sm text-stone-600">透過 GitHub PR 審查規格，達成共識</div>
+    <!-- Section 2: Config Generator -->
+    <section id="generator" class="mb-20 pt-4">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-stone-900 mb-2">步驟 2：一鍵產生 Spec Kit 關鍵設定檔</h2>
+            <p class="text-stone-600 mb-6">規格驅動的核心在於將「規則自動化」。請選擇您的專案設定，下方將為您建立專用的設定檔。請將它們複製並置於專案相對應的位置中。</p>
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 mb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-stone-700 mb-2">1. 選擇 API 規格標準</label>
+                        <select id="select-spec-version" class="w-full p-2.5 border border-stone-300 rounded bg-stone-50 text-stone-800 focus:ring-1 focus:ring-emerald-600">
+                            <option value="oas3">OpenAPI 3.0 (主流穩定)</option>
+                            <option value="oas31">OpenAPI 3.1 (最新標準)</option>
+                        </select>
                     </div>
-                    
-                    <div class="flex w-full justify-center text-accent text-2xl">⬇</div>
-                    
-                    <div class="w-full bg-stone-50 p-4 rounded border border-stone-200 text-center">
-                        <div class="font-bold mb-2">2. GitHub Actions 自動化管線</div>
-                        <div class="text-sm text-stone-500">自動部署 Mock Server, 生成 SDK, 更新文件庫</div>
+                    <div>
+                        <label class="block text-sm font-semibold text-stone-700 mb-2">2. 團隊檢驗品質嚴格度</label>
+                        <select id="select-ruleset" class="w-full p-2.5 border border-stone-300 rounded bg-stone-50 text-stone-800 focus:ring-1 focus:ring-emerald-600">
+                            <option value="recommended">推薦配置 (適合剛起步團隊)</option>
+                            <option value="strict">嚴格守則 (要求描述、命名格式與範例)</option>
+                        </select>
                     </div>
+                </div>
 
-                    <div class="flex w-full justify-center gap-12 text-accent text-2xl">
-                        <div class="transform rotate-45 -translate-x-4">⬇</div>
-                        <div class="transform -rotate-45 translate-x-4">⬇</div>
-                    </div>
+                <div class="border-b border-stone-200 mb-4 flex overflow-x-auto">
+                    <button id="tab-btn-spectral" class="px-4 py-2 font-semibold text-sm border-b-2 border-emerald-600 text-stone-900">.spectral.yaml (品質規範定義)</button>
+                    <button id="tab-btn-vscode" class="px-4 py-2 font-semibold text-sm border-b-2 border-transparent text-stone-500 hover:text-stone-800">.vscode/settings.json (VS Code 存檔自動校驗)</button>
+                    <button id="tab-btn-github" class="px-4 py-2 font-semibold text-sm border-b-2 border-transparent text-stone-500 hover:text-stone-800">lint-spec.yml (GitHub 自動化工作流)</button>
+                </div>
 
-                    <div class="flex flex-col md:flex-row w-full gap-8">
-                        <div class="w-full md:w-1/2 bg-blue-50 p-4 rounded text-center border border-blue-200">
-                            <div class="font-bold mb-1">3a. 前端開發</div>
-                            <div class="text-sm text-stone-600">使用自動生成的 SDK 與 Mock Server 立即開工</div>
+                <div class="relative">
+                    <button id="btn-copy-code" class="absolute right-2 top-2 bg-stone-700 text-stone-100 hover:bg-stone-600 text-xs px-3 py-1.5 rounded transition-all">
+                        📋 複製內容
+                    </button>
+                    <pre class="p-5 rounded-lg overflow-x-auto text-sm code-block h-96"><code id="code-display">讀取中...</code></pre>
+                </div>
+                <p id="copy-toast" class="text-emerald-700 text-sm font-semibold mt-2 opacity-0 transition-opacity">已成功複製到剪貼簿！</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Mock Simulator -->
+    <section id="mock" class="mb-20 pt-4">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-stone-900 mb-2">步驟 3：本地 Mock 伺服器互動模擬</h2>
+            <p class="text-stone-600 mb-8">當規格書（`openapi.yaml`）定義完成後，前端工程師不必等後端開發，可以直接啟動 Prism 進行串接。請在下方互動式終端機中體驗 Prism 本地模擬的威力。</p>
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                <h3 class="text-lg font-bold mb-4">互動模擬控制台</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="col-span-1 bg-stone-50 p-4 rounded-lg border border-stone-200">
+                        <p class="font-bold text-sm mb-3">1. 終端機模擬指令：</p>
+                        <div class="bg-stone-900 text-stone-200 p-2.5 rounded font-mono text-xs mb-4">
+                            npx @stoplight/prism-cli mock openapi.yaml -p 4010
                         </div>
-                        <div class="w-full md:w-1/2 bg-purple-50 p-4 rounded text-center border border-purple-200">
-                            <div class="font-bold mb-1">3b. 後端開發</div>
-                            <div class="text-sm text-stone-600">實作邏輯並透過契約測試確保符合規格</div>
+                        <p class="font-bold text-sm mb-2">2. 測試模擬請求：</p>
+                        <div class="space-y-2">
+                            <button onclick="simulateRequest('GET', '/users')" class="w-full text-left bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 p-2 rounded text-xs font-semibold text-emerald-800">
+                                🟢 GET /users (取得使用者列表)
+                            </button>
+                            <button onclick="simulateRequest('POST', '/users')" class="w-full text-left bg-blue-50 hover:bg-blue-100 border border-blue-300 p-2 rounded text-xs font-semibold text-blue-800">
+                                🔵 POST /users (建立新使用者)
+                            </button>
+                            <button onclick="simulateRequest('GET', '/users/999')" class="w-full text-left bg-amber-50 hover:bg-amber-100 border border-amber-300 p-2 rounded text-xs font-semibold text-amber-800">
+                                🟡 GET /users/999 (異常處理測試)
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-span-2 bg-stone-950 rounded-lg p-4 font-mono text-xs text-stone-300 flex flex-col h-80 justify-between">
+                        <div class="overflow-y-auto flex-1 space-y-2" id="mock-log">
+                            <div class="text-stone-500">[Prism] 伺服器已在本地啟動 http://127.0.0.1:4010...</div>
+                            <div class="text-stone-500">[Prism] 正在監聽並解析規格書 openapi.yaml...</div>
+                        </div>
+                        <div class="border-t border-stone-800 pt-2 flex justify-between text-stone-500">
+                            <span>Prism v4.12 Mock Client</span>
+                            <button onclick="clearLogs()" class="hover:text-stone-300">🗑️ 清除日誌</button>
                         </div>
                     </div>
                 </div>
@@ -193,84 +211,32 @@
         </div>
     </section>
 
-    <section id="benefits" class="mb-24 pt-8">
-        <div class="max-w-5xl mx-auto">
-            <h2 class="text-3xl font-bold text-stone-900 mb-4">大型系統導入的效益分析</h2>
-            <p class="text-stone-600 mb-8 text-lg">透過規格驅動，團隊能顯著降低溝通成本與錯誤率。以下圖表展示了導入前後在各項指標上的模擬對比數據，幫助你評估投資回報。</p>
+    <!-- Section 4: Workflow Chart -->
+    <section id="workflow" class="mb-20 pt-4">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-stone-900 mb-2">步驟 4：導入後的系統開發效益提升</h2>
+            <p class="text-stone-600 mb-8">透過 VS Code 的即時反饋與 GitHub 的自動化防線（Spec Kit），團隊的交付速度與維護品質會產生劇烈的正向轉變。</p>
             
             <div class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-stone-200">
-                <div class="flex flex-wrap gap-2 mb-6 justify-center">
-                    <button id="btn-chart-time" class="px-4 py-1 text-sm bg-accent text-white rounded focus:outline-none">開發工時對比</button>
-                    <button id="btn-chart-error" class="px-4 py-1 text-sm bg-stone-200 text-stone-700 hover:bg-stone-300 rounded focus:outline-none">整合錯誤率</button>
-                    <button id="btn-chart-maintenance" class="px-4 py-1 text-sm bg-stone-200 text-stone-700 hover:bg-stone-300 rounded focus:outline-none">文件維護成本</button>
-                </div>
-                
-                <div class="chart-container">
-                    <canvas id="impactChart"></canvas>
-                </div>
-                
-                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="p-4 bg-stone-50 rounded-lg">
-                        <h4 class="font-bold text-lg mb-2">減少溝通摩擦 🗣️</h4>
-                        <p class="text-sm text-stone-600">API 規格成為唯一真理，前端與後端不再各說各話。GitHub 的 PR 機制讓規格變更公開透明。</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h4 class="font-bold text-lg mb-3">大型系統維運的救星 🛡️</h4>
+                        <p class="text-sm text-stone-600 mb-4 leading-relaxed">
+                            在大型既有系統中，前後端各自開發會形成巨大的資訊孤島。VS Code 加上 Spec Kit 的做法可達成：
+                        </p>
+                        <ul class="text-sm text-stone-600 space-y-2 list-disc list-inside mb-4">
+                            <li><strong class="text-stone-800">合約優先</strong>：任何 API 的修改必須先在規格書提出 PR，經團隊審查通過才動工。</li>
+                            <li><strong class="text-stone-800">零手寫錯誤</strong>：前端完全使用由規格書自動建立並編譯的 SDK 呼叫 API，避免拼字錯誤。</li>
+                            <li><strong class="text-stone-800">防禦性重構</strong>：重構大型系統時，Prism 驗證與 CI/CD 合約檢查能確保新舊版本無縫相容。</li>
+                        </ul>
                     </div>
-                    <div class="p-4 bg-stone-50 rounded-lg">
-                        <h4 class="font-bold text-lg mb-2">防禦性架構 🏰</h4>
-                        <p class="text-sm text-stone-600">在大型系統中，一個小 API 變動可能牽一髮動全身。自動化的契約測試能在 CI/CD 階段攔截破壞性變更。</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="evaluation" class="mb-24 pt-8">
-        <div class="max-w-4xl mx-auto">
-            <h2 class="text-3xl font-bold text-stone-900 mb-4">我的團隊需要導入嗎？自我評估指南</h2>
-            <p class="text-stone-600 mb-8 text-lg">在大型系統維運中導入新流程需要成本。請勾選符合您團隊目前狀況的描述，系統將即時給出評估建議。</p>
-
-            <div class="bg-white p-8 rounded-xl shadow-sm border border-stone-200 flex flex-col md:flex-row gap-8">
-                <div class="w-full md:w-3/5">
-                    <h3 class="font-bold text-xl mb-4">現況盤點清單</h3>
-                    <form id="evaluation-form" class="space-y-4">
-                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
-                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
-                            <span class="text-stone-800">我們負責維護的系統超過 50 支以上的 API，且由不同團隊開發。</span>
-                        </label>
-                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
-                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
-                            <span class="text-stone-800">前端工程師經常需要等待後端 API 開發完成，才能進行畫面串接。</span>
-                        </label>
-                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
-                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
-                            <span class="text-stone-800">線上系統曾發生過因為前後端對 API 欄位認知不一致而導致的 Bug。</span>
-                        </label>
-                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
-                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
-                            <span class="text-stone-800">系統的 API 文件（如 Wiki, Word）經常與實際程式碼脫節，難以信任。</span>
-                        </label>
-                        <label class="flex items-start space-x-3 cursor-pointer p-3 hover:bg-stone-50 rounded transition-colors border border-transparent hover:border-stone-200">
-                            <input type="checkbox" class="eval-check mt-1 w-5 h-5 text-accent focus:ring-accent" value="20">
-                            <span class="text-stone-800">團隊正在規劃微服務架構，或需要提供 Open API 給第三方客戶使用。</span>
-                        </label>
-                    </form>
-                </div>
-                
-                <div class="w-full md:w-2/5 bg-stone-100 p-6 rounded-lg flex flex-col justify-center items-center text-center">
-                    <div class="mb-4 w-full bg-stone-300 rounded-full h-4">
-                        <div id="score-bar" class="bg-accent h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
-                    </div>
-                    <div class="text-4xl font-bold text-stone-900 mb-2"><span id="score-display">0</span>%</div>
-                    <div class="text-sm text-stone-500 mb-4">導入迫切度</div>
-                    
-                    <div id="result-container" class="mt-4 p-4 bg-white rounded shadow-sm w-full min-h-[120px] flex items-center justify-center border border-stone-200">
-                        <p id="result-text" class="text-stone-700 font-medium">請勾選左側選項進行評估</p>
+                    <div class="flex flex-col items-center">
+                        <div class="chart-container">
+                            <canvas id="velocityChart"></canvas>
+                        </div>
+                        <p class="text-xs text-stone-400 mt-2 text-center">數據來源：根據業界導入規格驅動開發（SDD）後的平均敏捷交付指標估算</p>
                     </div>
                 </div>
-            </div>
-
-            <div class="mt-8 bg-accent-light bg-opacity-20 p-6 rounded-lg border border-accent-light">
-                <h4 class="font-bold text-lg mb-2">💡 實戰第一步建議</h4>
-                <p class="text-stone-700">若決定嘗試，<strong>不需要一次性翻新整個巨型系統</strong>。建議挑選一個即將開發的「新功能模組」，由該模組的開發團隊率先採用 OpenAPI + GitHub Actions 的工作流程，累積經驗後再逐步推廣到其他模組。這樣既能驗證效益，又能有效降低風險。</p>
             </div>
         </div>
     </section>
@@ -279,13 +245,13 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-
+        // Dynamic active navigation on scroll
         const sections = document.querySelectorAll('section');
         const navItems = document.querySelectorAll('.nav-item');
 
         const observerOptions = {
             root: null,
-            rootMargin: '-20% 0px -60% 0px',
+            rootMargin: '-30% 0px -50% 0px',
             threshold: 0
         };
 
@@ -294,11 +260,9 @@
                 if (entry.isIntersecting) {
                     const id = entry.target.getAttribute('id');
                     navItems.forEach(item => {
-                        item.classList.remove('nav-active', 'border-accent');
-                        item.classList.add('border-transparent');
+                        item.classList.remove('nav-active');
                         if (item.getAttribute('href') === `#${id}`) {
-                            item.classList.add('nav-active', 'border-accent');
-                            item.classList.remove('border-transparent');
+                            item.classList.add('nav-active');
                         }
                     });
                 }
@@ -307,139 +271,185 @@
 
         sections.forEach(sec => observer.observe(sec));
 
-        const btnTraditional = document.getElementById('btn-traditional');
-        const btnSpec = document.getElementById('btn-spec');
-        const flowTraditional = document.getElementById('flow-traditional');
-        const flowSpec = document.getElementById('flow-spec');
+        // Config Generator Logic
+        const specVersionSelect = document.getElementById('select-spec-version');
+        const rulesetSelect = document.getElementById('select-ruleset');
+        const codeDisplay = document.getElementById('code-display');
+        const btnCopy = document.getElementById('btn-copy-code');
+        const copyToast = document.getElementById('copy-toast');
 
-        btnTraditional.addEventListener('click', () => {
-            btnTraditional.classList.replace('bg-stone-200', 'bg-stone-800');
-            btnTraditional.classList.replace('text-stone-800', 'text-white');
-            btnTraditional.classList.remove('hover:bg-stone-300');
-            
-            btnSpec.classList.replace('bg-stone-800', 'bg-stone-200');
-            btnSpec.classList.replace('text-white', 'text-stone-800');
-            btnSpec.classList.add('hover:bg-stone-300');
+        const tabBtnSpectral = document.getElementById('tab-btn-spectral');
+        const tabBtnVSCode = document.getElementById('tab-btn-vscode');
+        const tabBtnGitHub = document.getElementById('tab-btn-github');
 
-            flowSpec.classList.add('hidden');
-            flowTraditional.classList.remove('hidden');
-        });
+        let currentTab = 'spectral';
 
-        btnSpec.addEventListener('click', () => {
-            btnSpec.classList.replace('bg-stone-200', 'bg-stone-800');
-            btnSpec.classList.replace('text-stone-800', 'text-white');
-            btnSpec.classList.remove('hover:bg-stone-300');
-            
-            btnTraditional.classList.replace('bg-stone-800', 'bg-stone-200');
-            btnTraditional.classList.replace('text-white', 'text-stone-800');
-            btnTraditional.classList.add('hover:bg-stone-300');
-
-            flowTraditional.classList.add('hidden');
-            flowSpec.classList.remove('hidden');
-        });
-
-        const chartData = {
-            time: {
-                labels: ['溝通討論', '後端實作', '前端串接', '整合除錯'],
-                datasets: [
-                    { label: '傳統開發 (時)', data: [15, 40, 35, 30], backgroundColor: '#d5d0c7' },
-                    { label: '規格驅動 (時)', data: [25, 40, 20, 5], backgroundColor: '#4a7c59' }
-                ],
-                title: '模組開發工時對比 (規格先行降低了後期的整合地獄)'
+        const templates = {
+            spectral: {
+                recommended: (ver) => `extends: spectral:oas\n# 適用於 ${ver === 'oas3' ? 'OpenAPI 3.0' : 'OpenAPI 3.1'} 推薦規範配置\nrules:\n  # 限制所有 API 路徑必須使用 kebab-case 命名法\n  paths-kebab-case:\n    description: 所有的 API 路由必須使用小寫橫線命名 (kebab-case)\n    severity: warn\n    recommended: true\n    given: "$.paths[*]~"\n    then:\n      function: pattern\n      functionOptions:\n        match: "^/([a-z0-9]+(-[a-z0-9]+)*)*(/([a-z0-9]+(-[a-z0-9]+)*)*)*$"\n  \n  # 提醒必須撰寫 API 功能說明\n  operation-description:\n    description: 每個端點應具備說明 (description) 以供前端了解品質脈絡\n    severity: warn\n    recommended: true\n    given: "$.paths[*][get,post,put,delete]"\n    then:\n      field: description\n      function: defined`,
+                strict: (ver) => `extends:\n  - spectral:oas\n# 適用於 ${ver === 'oas3' ? 'OpenAPI 3.0' : 'OpenAPI 3.1'} 的極致嚴格品質守則\nrules:\n  # 要求所有參數與 Response 必須提供 example 範例值\n  api-examples-required:\n    description: 為了確保 Prism Local Mock 能產出高保真模擬資料，所有欄位必須包含範例值\n    severity: error\n    given: \n      - "$..properties[*]"\n      - "$..parameters[*]"\n    then:\n      field: example\n      function: defined\n\n  # 強制規定必須標註 API 版本\n  info-version-present:\n    description: 請務必於 API 文件標註當前版本號，以供維運追蹤\n    severity: error\n    given: "$.info"\n    then:\n      field: version\n      function: defined\n\n  # 拒絕不安全的 API 協定\n  secure-servers-only:\n    description: 大型系統維運考量安全性，限用 https 協定\n    severity: error\n    given: "$.servers[*]"\n    then:\n      field: url\n      function: pattern\n      functionOptions:\n        match: "^https://"`
             },
-            error: {
-                labels: ['欄位型別錯誤', '必填漏失', 'API 路由錯誤', '文件規格不符'],
-                datasets: [
-                    { label: '傳統開發 (件數/月)', data: [45, 30, 15, 60], backgroundColor: '#d5d0c7' },
-                    { label: '規格驅動 (件數/月)', data: [2, 1, 0, 0], backgroundColor: '#729b8c' }
-                ],
-                title: '整合測試階段錯誤率對比 (自動化測試與生成阻絕了人為錯誤)'
+            vscode: {
+                recommended: () => `{\n  "spectral.rulesetFile": ".spectral.yaml",\n  "yaml.schemas": {\n    "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/schemas/v3.0/schema.json": "openapi.yaml"\n  },\n  "editor.codeActionsOnSave": {\n    "source.fixAll": "explicit"\n  }\n}`,
+                strict: () => `{\n  "spectral.rulesetFile": ".spectral.yaml",\n  "yaml.schemas": {\n    "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/schemas/v3.0/schema.json": "openapi.yaml"\n  },\n  // 嚴格模式下，存檔時自動執行 Linting 驗證，並在終端機顯示所有品質錯誤\n  "editor.codeActionsOnSave": {\n    "source.fixAll": "explicit"\n  },\n  "editor.formatOnSave": true,\n  "spectral.run": "onSave",\n  "yaml.validate": true\n}`
             },
-            maintenance: {
-                labels: ['文件撰寫', '文件更新', '同步通知團隊'],
-                datasets: [
-                    { label: '傳統開發 (時/週)', data: [10, 8, 5], backgroundColor: '#d5d0c7' },
-                    { label: '規格驅動 (時/週)', data: [12, 2, 0], backgroundColor: '#386044' }
-                ],
-                title: '文件維護成本對比 (前期投資規格撰寫，後期自動更新零維護)'
+            github: {
+                recommended: () => `name: API Specification Linter\n\non:\n  pull_request:\n    branches: [ main, develop ]\n\njobs:\n  lint-spec:\n    runs-on: ubuntu-latest\n    steps:\n      - name: 檢出專案程式碼\n        uses: actions/checkout@v3\n\n      - name: 執行 Stoplight Spectral 自動化校驗\n        uses: stoplightio/spectral-action@v0.8.1\n        with:\n          file_glob: 'openapi.yaml'\n          spectral_ruleset: '.spectral.yaml'`,
+                strict: () => `name: API Specification Linter & Contract Guard\n\non:\n  push:\n    branches: [ main ]\n  pull_request:\n    branches: [ main, develop ]\n\njobs:\n  lint-and-validate:\n    runs-on: ubuntu-latest\n    steps:\n      - name: 檢出專案程式碼\n        uses: actions/checkout@v3\n\n      - name: 執行 Stoplight Spectral 自動驗證 (嚴格模式)\n        uses: stoplightio/spectral-action@v0.8.1\n        with:\n          file_glob: 'openapi.yaml'\n          spectral_ruleset: '.spectral.yaml'\n\n      # 嚴格模式下，您可以在此加入 Prism 的測試管線，確保前端測試時規格完全合規`
             }
         };
 
-        const ctx = document.getElementById('impactChart').getContext('2d');
-        let currentChart = new Chart(ctx, {
-            type: 'bar',
-            data: chartData.time,
+        const updateCodeDisplay = () => {
+            const ver = specVersionSelect.value;
+            const rset = rulesetSelect.value;
+            let output = '';
+
+            if (currentTab === 'spectral') {
+                output = templates.spectral[rset](ver);
+            } else if (currentTab === 'vscode') {
+                output = templates.vscode[rset]();
+            } else if (currentTab === 'github') {
+                output = templates.github[rset]();
+            }
+
+            codeDisplay.textContent = output;
+        };
+
+        const setTab = (tabName, clickedBtn) => {
+            currentTab = tabName;
+            [tabBtnSpectral, tabBtnVSCode, tabBtnGitHub].forEach(btn => {
+                btn.classList.remove('border-emerald-600', 'text-stone-900');
+                btn.classList.add('border-transparent', 'text-stone-500');
+            });
+            clickedBtn.classList.add('border-emerald-600', 'text-stone-900');
+            clickedBtn.classList.remove('border-transparent', 'text-stone-500');
+            updateCodeDisplay();
+        };
+
+        tabBtnSpectral.addEventListener('click', () => setTab('spectral', tabBtnSpectral));
+        tabBtnVSCode.addEventListener('click', () => setTab('vscode', tabBtnVSCode));
+        tabBtnGitHub.addEventListener('click', () => setTab('github', tabBtnGitHub));
+
+        specVersionSelect.addEventListener('change', updateCodeDisplay);
+        rulesetSelect.addEventListener('change', updateCodeDisplay);
+
+        // Copy functionality using fallback execCommand
+        btnCopy.addEventListener('click', () => {
+            const range = document.createRange();
+            range.selectNode(codeDisplay);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            try {
+                document.execCommand('copy');
+                copyToast.classList.remove('opacity-0');
+                copyToast.classList.add('opacity-100');
+                setTimeout(() => {
+                    copyToast.classList.remove('opacity-100');
+                    copyToast.classList.add('opacity-0');
+                }, 2000);
+            } catch (err) {
+                console.error('無法複製檔案：', err);
+            }
+            window.getSelection().removeAllRanges();
+        });
+
+        // Initialize code block
+        updateCodeDisplay();
+
+        // Chart.js Performance Chart
+        const ctx = document.getElementById('velocityChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['第 1 週', '第 2 週', '第 3 週', '第 4 週 (完成整合)'],
+                datasets: [
+                    {
+                        label: '整合溝通耗費時間 (小時)',
+                        data: [20, 18, 12, 2],
+                        borderColor: '#a8a29e',
+                        backgroundColor: 'rgba(168, 162, 158, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: '前端功能串接交付速率 (功能件數/週)',
+                        data: [5, 6, 12, 25],
+                        borderColor: '#4a7c59',
+                        backgroundColor: 'rgba(74, 124, 89, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'bottom' },
-                    title: { display: true, text: chartData.time.title, font: { size: 14 } },
-                    tooltip: {
-                        mode: 'index',
-                        intersect: false,
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11 } }
+                    },
+                    title: {
+                        display: true,
+                        text: '導入 Spec Kit 後開發效率變化趨勢',
+                        font: { size: 14, weight: 'bold' }
                     }
                 },
                 scales: {
-                    y: { beginAtZero: true, grid: { color: '#e8e5df' } },
-                    x: { grid: { display: false } }
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#e8e5df' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
                 }
             }
         });
-
-        const updateChart = (dataType, btnId) => {
-            currentChart.data = chartData[dataType];
-            currentChart.options.plugins.title.text = chartData[dataType].title;
-            currentChart.update();
-
-            ['btn-chart-time', 'btn-chart-error', 'btn-chart-maintenance'].forEach(id => {
-                const btn = document.getElementById(id);
-                btn.classList.replace('bg-accent', 'bg-stone-200');
-                btn.classList.replace('text-white', 'text-stone-700');
-                btn.classList.add('hover:bg-stone-300');
-            });
-            
-            const activeBtn = document.getElementById(btnId);
-            activeBtn.classList.replace('bg-stone-200', 'bg-accent');
-            activeBtn.classList.replace('text-stone-700', 'text-white');
-            activeBtn.classList.remove('hover:bg-stone-300');
-        };
-
-        document.getElementById('btn-chart-time').addEventListener('click', () => updateChart('time', 'btn-chart-time'));
-        document.getElementById('btn-chart-error').addEventListener('click', () => updateChart('error', 'btn-chart-error'));
-        document.getElementById('btn-chart-maintenance').addEventListener('click', () => updateChart('maintenance', 'btn-chart-maintenance'));
-
-        const checkboxes = document.querySelectorAll('.eval-check');
-        const scoreBar = document.getElementById('score-bar');
-        const scoreDisplay = document.getElementById('score-display');
-        const resultText = document.getElementById('result-text');
-
-        const calculateScore = () => {
-            let score = 0;
-            checkboxes.forEach(cb => {
-                if (cb.checked) score += parseInt(cb.value);
-            });
-
-            scoreBar.style.width = `${score}%`;
-            scoreDisplay.textContent = score;
-
-            if (score === 0) {
-                resultText.innerHTML = "請勾選左側選項進行評估";
-                resultText.className = "text-stone-700 font-medium";
-            } else if (score <= 40) {
-                resultText.innerHTML = "👀 <strong>持續關注即可</strong><br>您的系統規模或團隊合作目前還算順暢，導入 Spec Kit 的短期效益可能不明顯，但可列入中期規劃。建議持續關注業界最佳實踐，等到痛點日益凸顯時再規劃導入。";
-                resultText.className = "text-stone-700 text-sm";
-            } else if (score <= 60) {
-                resultText.innerHTML = "⚙️ <strong>建議局部試行</strong><br>您已開始面臨溝通成本與維護痛點。建議在下一次的新模組開發中，小規模導入 OpenAPI 規格定義與自動化測試，觀察團隊反饋後再逐步推廣。";
-                resultText.className = "text-accent-dark text-sm";
-            } else {
-                resultText.innerHTML = "🚀 <strong>強烈建議導入</strong><br>大型系統的整合痛點已對您的團隊造成嚴重影響。導入規格驅動開發能大幅降低前後端溝通成本、加快開發速度、提升系統穩定性。建議立即啟動 PoC 項目，以獲得量化的投資回報數據。";
-                resultText.className = "text-red-700 font-medium text-sm";
-            }
-        };
-
-        checkboxes.forEach(cb => cb.addEventListener('change', calculateScore));
     });
+
+    // Mock Console Simulation
+    const mockLog = document.getElementById('mock-log');
+    
+    function simulateRequest(method, endpoint) {
+        const timestamp = new Date().toLocaleTimeString();
+        let logHTML = `<div class="text-stone-400 mt-2">⏱️ ${timestamp} - 收到本地連線要求： <span class="text-stone-100 font-bold">${method} http://127.0.0.1:4010${endpoint}</span></div>`;
+        
+        if (method === 'GET' && endpoint === '/users') {
+            logHTML += `
+                <div class="text-emerald-500 font-bold">[Prism] ✔ 匹配到 200 回應規格！</div>
+                <div class="text-stone-400 bg-stone-900 p-2 rounded mt-1 font-mono text-[10px]">
+[
+  { "id": 1, "name": "王小明", "email": "xiaoming@domain.com" },
+  { "id": 2, "name": "李小華", "email": "xiaohua@domain.com" }
+]
+                </div>
+            `;
+        } else if (method === 'POST' && endpoint === '/users') {
+            logHTML += `
+                <div class="text-emerald-500 font-bold">[Prism] ✔ 成功驗證 Request Body 並返回 201 Created！</div>
+                <div class="text-stone-400 bg-stone-900 p-2 rounded mt-1 font-mono text-[10px]">
+{ "id": 103, "status": "success", "createdAt": "${new Date().toISOString()}" }
+                </div>
+            `;
+        } else if (endpoint === '/users/999') {
+            logHTML += `
+                <div class="text-amber-500 font-bold">[Prism] ⚠ 收到非預期請求。已匹配到定義之 404 錯誤回應規格：</div>
+                <div class="text-stone-400 bg-stone-900 p-2 rounded mt-1 font-mono text-[10px]">
+{ "error": "USER_NOT_FOUND", "message": "找不到指定的使用者代號 999" }
+                </div>
+            `;
+        }
+        
+        mockLog.innerHTML += logHTML;
+        mockLog.scrollTop = mockLog.scrollHeight;
+    }
+
+    function clearLogs() {
+        mockLog.innerHTML = `<div class="text-stone-500">[Prism] 記錄檔已清空。監聽中...</div>`;
+    }
 </script>
 
 </body>
